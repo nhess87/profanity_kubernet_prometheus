@@ -16,7 +16,7 @@ spec:
     spec:
       containers:
         - name: prof-api-container
-          image: profanitykc.azurecr.io/prof-api:$(Build.BuildId)
+          image: profanitykc.azurecr.io/prof-api:0.1
           ports:
             - containerPort: 8000
           resources:

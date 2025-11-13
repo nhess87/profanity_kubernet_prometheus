@@ -16,9 +16,9 @@ steps:
     scriptType: 'powershell.exe'
     scriptLocation: 'inlineScript'
     inlineScript: |
-      docker build -t profanitykc.azurecr.io/prof-api:tag .
+      docker build -t profanitykc.azurecr.io/prof-api:0.1 .
       az acr login -n profanitykc
-      docker push profanitykc.azurecr.io/prof-api:tag
+      docker push profanitykc.azurecr.io/prof-api:0.1
 
 - script: type kubernates_aks\api-manifest.yaml
   displayName: 'Display Manifest Contents'
