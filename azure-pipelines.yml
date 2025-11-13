@@ -31,9 +31,10 @@ steps:
     azureSubscriptionEndpoint: 'profanity-app'
     azureResourceGroup: 'new-resource'
     kubernetesCluster: 'profanity-aks'
-    command: 'custom'
-    arguments: >
-      get namespace test || kubectl create namespace test
+    command: 'exec'
+    arguments: |
+      kubectl get namespace $(kubernetesNamespace) || kubectl create namespace $(kubernetesNamespace)
+
 
 
 #  Apply Kubernetes manifests
