@@ -24,18 +24,24 @@ steps:
   displayName: 'Display Manifest Contents'
 
 # Create namespace if it doesn’t exist
-- task: Kubernetes@1
+- task: AzureCLI@2
   displayName: 'Create Namespace if not exists'
   inputs:
-    connectionType: 'Azure Resource Manager'
-    azureSubscriptionEndpoint: 'profanity-app'
-    azureResourceGroup: 'new-resource'
-    kubernetesCluster: 'profanity-aks'
-    command: 'exec'
-    arguments: |
-      kubectl get namespace $(kubernetesNamespace) || kubectl create namespace $(kubernetesNamespace)
+    azureSubscription: 'profanity-app'
+    scriptType: 'ps'
+    scriptLocation: 'inlineScript'
+    inlineScript: |
+      echo "Setting kube context..."
+      az aks get-credentials --resource-group new-resource --name profanity-aks --overwrite-existing
 
-
+      echo "Checking or creating namespace..."
+      kubectl get namespace test 2>$null
+      if ($LASTEXITCODE -ne 0) {
+        echo "Namespace not found. Creating..."
+        kubectl create namespace test
+      } else {
+        echo "Namespace already exists."
+      }
 
 #  Apply Kubernetes manifests
 - task: Kubernetes@1
