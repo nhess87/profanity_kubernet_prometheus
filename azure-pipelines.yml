@@ -20,10 +20,10 @@ steps:
       az acr login --name profanitykc
 
       echo "Building Docker image..."
-      docker build -t profanitykc.azurecr.io/prof-api:$(imageTag) .
+      podman build -t profanitykc.azurecr.io/prof-api:$(imageTag) .
 
       echo "Pushing image to ACR..."
-      docker push profanitykc.azurecr.io/prof-api:$(imageTag)
+      podman push profanitykc.azurecr.io/prof-api:$(imageTag)
 
 - script: type kubernates_aks\api-manifest.yaml
   displayName: 'Display Manifest Contents'
