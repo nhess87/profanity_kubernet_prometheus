@@ -16,3 +16,19 @@ steps:
       docker push profanitykc.azurecr.io/prof-api:tag
 
 - script: cat kubernates_aks/api-manifest.yaml
+- task: Kubernetes@1
+  inputs:
+    connectionType: 'Azure Resource Manager'
+    azureSubscriptionEndpoint: 'profanity-app'
+    azureResourceGroup: 'new-resource'
+    kubernetesCluster: 'profanity-aks'
+    namespace: 'test'
+    command: 'apply'
+    useConfigurationFile: true
+    configuration: 'kubernates_aks'
+    secretType: 'dockerRegistry'
+    containerRegistryType: 'Azure Container Registry'
+    azureSubscriptionEndpointForSecrets: 'profanity-app'
+    azureContainerRegistry: 'profanitykc.azurecr.io'
+    forceUpdate: false
+
