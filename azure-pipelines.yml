@@ -7,18 +7,23 @@ pool:
 
 variables:
   kubernetesNamespace: 'test'
-  imageTag: '$(Build.BuildId)'
+  imageTag: '0.1'   # or '$(Build.BuildId)'
 
 steps:
 - task: AzureCLI@2
   inputs:
     azureSubscription: 'profanity-app'
-    scriptType: 'powershell.exe'
+    scriptType: 'bash'
     scriptLocation: 'inlineScript'
     inlineScript: |
-      docker build -t profanitykc.azurecr.io/prof-api:0.1 .
-      az acr login -n profanitykc
-      docker push profanitykc.azurecr.io/prof-api:0.1
+      echo "Logging in to ACR..."
+      az acr login --name profanitykc
+
+      echo "Building Docker image..."
+      docker build -t profanitykc.azurecr.io/prof-api:$(imageTag) .
+
+      echo "Pushing image to ACR..."
+      docker push profanitykc.azurecr.io/prof-api:$(imageTag)
 
 - script: type kubernates_aks\api-manifest.yaml
   displayName: 'Display Manifest Contents'
