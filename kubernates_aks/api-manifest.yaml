@@ -1,3 +1,13 @@
+# 1. ADD THIS NEW TASK TO CREATE THE NAMESPACE
+- task: Kubernetes@1
+  displayName: 'Create Namespace'
+  inputs:
+    connectionType: 'Azure Resource Manager'
+    azureSubscriptionEndpoint: 'profanity-app'
+    azureResourceGroup: 'new-resource'
+    kubernetesCluster: 'profanity-aks'
+    command: 'create'
+    arguments: 'namespace test --dry-run=client -o yaml | kubectl apply -f -'
 # 1. DEPLOYMENT (Manages the application's containers)
 apiVersion: apps/v1
 kind: Deployment
