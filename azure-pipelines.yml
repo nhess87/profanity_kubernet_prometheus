@@ -35,13 +35,15 @@ steps:
       az aks get-credentials --resource-group new-resource --name profanity-aks --overwrite-existing
 
       echo "Checking or creating namespace..."
-      kubectl get namespace test 2>$null
-      if ($LASTEXITCODE -ne 0) {
+      try {
+        kubectl get namespace test | Out-Null
+        echo "Namespace already exists."
+      } catch {
         echo "Namespace not found. Creating..."
         kubectl create namespace test
-      } else {
-        echo "Namespace already exists."
       }
+
+      echo "✅ Namespace check complete."
 
 #  Apply Kubernetes manifests
 - task: Kubernetes@1
