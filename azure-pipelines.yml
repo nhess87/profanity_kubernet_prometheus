@@ -9,7 +9,7 @@ steps:
 - task: AzureCLI@2
   inputs:
     azureSubscription: 'profanity-app'
-    scriptType: 'pscore'
+    scriptType: 'powershell.exe'
     scriptLocation: 'inlineScript'
     inlineScript: |
       docker build -t profanitykc.azurecr.io/prof-api:tag .
