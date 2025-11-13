@@ -1,0 +1,59 @@
+# 1. DEPLOYMENT (Manages the application's containers)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: prof-api-deployment
+  labels:
+    app: prof-api
+spec:
+  # The number of identical copies (Pods) of your API to run
+  replicas: 3
+  selector:
+    matchLabels:
+      app: prof-api
+  template:
+    metadata:
+      labels:
+        app: prof-api # This label links the Pod to the Deployment and Service
+    spec:
+      containers:
+      - name: prof-api-container
+        # Replace <tag> with your actual version, like 'v1.0.0' or '$(Build.BuildId)'
+        image: profanitykc.azurecr.io/prof-api:<tag> 
+        ports:
+        - containerPort: 8000 # The internal port the container is listening on (e.g., 8000, 5000, 3000)
+        # --- OPTIONAL: Resource Limits and Requests ---
+        resources:
+          limits:
+            memory: "256Mi"
+            cpu: "500m"
+          requests:
+            memory: "128Mi"
+            cpu: "250m"
+        # --- OPTIONAL: Environment Variables (e.g., for database connection) ---
+        # env:
+        # - name: DB_HOST
+        #   value: "postgres.internal.svc"
+        # - name: API_KEY
+        #   valueFrom:
+        #     secretKeyRef:
+        #       name: my-api-secrets # Name of a Kubernetes Secret
+        #       key: apikey # Key within the Secret
+---
+# 2. SERVICE (Exposes the Deployment/Pods)
+apiVersion: v1
+kind: Service
+metadata:
+  name: prof-api-service
+spec:
+  # This selector MUST match the 'app: prof-api' label on the Deployment Pods
+  selector:
+    app: prof-api
+  ports:
+    # Port 80 is the external port for the service (users access this)
+    - port: 80 
+      # targetPort MUST match the containerPort defined in the Deployment
+      targetPort: 8000 
+  # type: LoadBalancer provisions a public IP/Load Balancer for external access
+  # Use 'ClusterIP' if you only need internal access within the cluster
+  type: LoadBalancer
