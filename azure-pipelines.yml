@@ -16,7 +16,8 @@ steps:
       az acr login -n profanitykc
       docker push profanitykc.azurecr.io/prof-api:tag
 
-- script: cat kubernates_aks/api-manifest.yaml
+- script: type kubernates_aks\api-manifest.yaml
+  displayName: 'Display Manifest Contents'
 - task: Kubernetes@1
   inputs:
     connectionType: 'Azure Resource Manager'
