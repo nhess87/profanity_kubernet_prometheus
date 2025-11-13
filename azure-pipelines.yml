@@ -31,19 +31,28 @@ steps:
     scriptType: 'ps'
     scriptLocation: 'inlineScript'
     inlineScript: |
+      $ErrorActionPreference = "Stop"   # Treat all errors as exceptions
+      $ns = "test"                      # or "$(kubernetesNamespace)" if using a variable
+
       echo "Setting kube context..."
       az aks get-credentials --resource-group new-resource --name profanity-aks --overwrite-existing
 
-      echo "Checking or creating namespace..."
+      echo "Checking or creating namespace '$ns'..."
       try {
-        kubectl get namespace test | Out-Null
-        echo "Namespace already exists."
+        $exists = kubectl get namespace $ns 2>$null
+        if ($LASTEXITCODE -eq 0) {
+          echo "Namespace '$ns' already exists."
+        } else {
+          echo "Namespace '$ns' not found. Creating..."
+          kubectl create namespace $ns
+        }
       } catch {
-        echo "Namespace not found. Creating..."
-        kubectl create namespace test
+        echo "Namespace '$ns' not found. Creating..."
+        kubectl create namespace $ns
       }
 
-      echo "✅ Namespace check complete."
+      echo " Namespace '$ns' check complete."
+
 
 #  Apply Kubernetes manifests
 - task: Kubernetes@1
