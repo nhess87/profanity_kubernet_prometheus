@@ -5,6 +5,10 @@ pool:
   # vmImage: ubuntu-latest
   name: 'MySelfHostedPool'
 
+variables:
+  kubernetesNamespace: 'test'
+  imageTag: '$(Build.BuildId)'
+
 steps:
 - task: AzureCLI@2
   inputs:
@@ -18,19 +22,30 @@ steps:
 
 - script: type kubernates_aks\api-manifest.yaml
   displayName: 'Display Manifest Contents'
+
+# Create namespace if it doesn’t exist
 - task: Kubernetes@1
+  displayName: 'Create Namespace if not exists'
   inputs:
     connectionType: 'Azure Resource Manager'
     azureSubscriptionEndpoint: 'profanity-app'
     azureResourceGroup: 'new-resource'
     kubernetesCluster: 'profanity-aks'
-    namespace: 'test'
+    command: 'apply'
+    useRawArguments: true
+    arguments: |
+      -f <(kubectl create namespace $(kubernetesNamespace) --dry-run=client -o yaml)
+
+#  Apply Kubernetes manifests
+- task: Kubernetes@1
+  displayName: 'Apply API Deployment and Service'
+  inputs:
+    connectionType: 'Azure Resource Manager'
+    azureSubscriptionEndpoint: 'profanity-app'
+    azureResourceGroup: 'new-resource'
+    kubernetesCluster: 'profanity-aks'
     command: 'apply'
     useConfigurationFile: true
-    configuration: 'kubernates_aks'
-    secretType: 'dockerRegistry'
-    containerRegistryType: 'Azure Container Registry'
-    azureSubscriptionEndpointForSecrets: 'profanity-app'
-    azureContainerRegistry: 'profanitykc.azurecr.io'
-    forceUpdate: false
+    configuration: 'kubernates_aks/api-manifest.yaml'
+    namespace: '$(kubernetesNamespace)'
 
